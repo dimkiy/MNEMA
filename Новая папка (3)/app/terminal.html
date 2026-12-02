@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MNEMA Core — терминал</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#e6e3d5;color:#202322;font:16px/1.5 Tahoma,sans-serif}main{max-width:900px;margin:auto;padding:24px 16px}header,section,article{background:#fffdf1;border:2px solid #292c28;padding:16px;margin-bottom:16px;box-shadow:3px 3px #292c28}header{background:#232923;color:#ffdc3e}h1,h2,h3{font-family:Consolas,monospace;margin:0 0 8px}h1{letter-spacing:.08em}p{margin:6px 0}button,select,input,textarea{font:inherit;padding:6px 10px}button{background:#ffdc3e;color:#202322;border:1px solid;box-shadow:2px 2px;cursor:pointer}button:disabled{opacity:.6}label{display:block;margin:8px 0}textarea,input,select{display:block;max-width:100%;background:white;color:#222}textarea{width:100%}code{overflow-wrap:anywhere}article{margin:12px 0;box-shadow:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}#msg{position:sticky;top:0;background:#fff3b0}small{color:#4b5047}a{color:inherit}[hidden]{display:none!important}:root{--frame:#292c28;--paper:#fffdf1;--signal:#ffdc3e}body{background:#e6e3d5 radial-gradient(#bfbfad .8px,transparent 1px) 0 0/6px 6px}main{max-width:1000px;padding:clamp(12px,3vw,36px)}
+header{background:#232923 radial-gradient(#475042 1px,transparent 1px) 0 0/8px 8px;padding:22px 26px;margin-bottom:0}.mast{display:flex;align-items:center;gap:15px}.chip{display:grid;place-items:center;width:42px;height:42px;background:var(--signal);color:var(--frame);font:900 30px Consolas,monospace;clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px))}
+h1{font:bold clamp(30px,5vw,48px)/1 Consolas,monospace;margin:0}h1 span{font-weight:400;color:#fffdf1;font-size:.64em;letter-spacing:0}#role{color:#e0e4cc;font:14px Consolas,monospace;margin:12px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}nav button,footer button{background:var(--paper)}nav [aria-pressed=true]{background:var(--signal)}section{padding:clamp(14px,3vw,26px)}h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em}article{border:0;border-top:1px solid #b2b3a3;margin:0;padding:16px 0}article h3{font-size:19px}article small:first-of-type{display:inline-block;background:#ebe9d7;border-left:4px solid #727b65;padding:2px 7px}article button{margin:6px 6px 0 0}#connection{color:#405443}#filter{display:inline-block;margin-left:8px}#tasks{margin-top:16px}button{transition:background-color .15s}button:active{translate:1px 1px;box-shadow:none}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #12634d;outline-offset:2px}footer{display:flex;align-items:center;gap:18px;justify-content:flex-end;flex-wrap:wrap;font-size:14px}#msg:empty{display:none}#msg{padding:8px;border:1px solid;z-index:1}small{display:block}input,textarea,select{border:1px solid var(--frame)}@media(prefers-reduced-motion:reduce){button{transition:none}}@media(max-width:520px){nav button{flex:1 1 45%}main{padding:10px}header{padding:16px}}</style><link rel="stylesheet" href="/luna.css">
+<main><header><div class="mast"><button class="chip" id="secret" aria-label="Открыть пиксельного Wampus" title="Wampus">M</button><h1>MNEMA <span>Core</span></h1></div><p id="role">Подключение к узлу…</p></header><nav aria-label="Разделы терминала"><button data-view="board" aria-pressed="true">Задания</button><button data-view="worker" hidden>Моя модель</button><button data-view="issuer" hidden>Опубликовать</button><button data-view="ledger">Кошелёк</button></nav><p role="status" id="msg"></p>
+<section id="ledger" hidden><h2>Кошелёк и реестр</h2><p id="stats"></p><p id="money"></p><details><summary>Сеть и адрес кошелька</summary><p>Отпечаток сети <code id="network"></code></p><p>Мой кошелёк <code id="pub"></code></p><p>Последний блок <code id="tip"></code></p></details></section>
+<section id="issuer" hidden><h2>Опубликовать задание</h2><form><label>Источник награды<select name="source"><option value="wallet">Кошелёк заказчика</option><option value="fund">Исследовательский фонд</option></select></label><label>Вопрос<textarea name="question" maxlength="500" required></textarea></label><label>Критерий приёмки<textarea name="criterion" maxlength="1000" required></textarea></label><label>Награда в тестовых MNEMA<input name="reward" type="number" min="1" max="1000000" value="120" required></label><label>Срок в блоках<input name="ttl" type="number" min="4" max="100000" value="100" required></label><button>Опубликовать и зарезервировать</button></form></section>
+<section id="worker" hidden><h2>Исполнитель Ollama</h2><label>Имя локальной модели Ollama<input list="models" id="modelName" maxlength="200" placeholder="Название модели"></label><datalist id="models"></datalist><small id="modelHelp"></small><p id="model"></p><button id="work">Выполнить задание</button></section>
+<section id="board"><h2>Задания сети</h2><p id="connection" role="status"></p><label>Показать<select id="filter"><option value="all">Все вопросы</option><option value="open">Доступные мне</option><option value="mine">Мои публикации</option><option value="working">Взятые мной</option></select></label><div id="tasks"></div></section><footer><a id="switch" hidden></a><button id="quit">Завершить приложение</button></footer></main><dialog id="pet"><h2>Wampus</h2><canvas width="24" height="26" aria-label="Пиксельный Wampus с зелёным листком" role="img"></canvas><form method="dialog"><button autofocus>Закрыть</button></form></dialog>
+<script>
+const el=id=>document.getElementById(id);
+const labels={open:'Открыто',claimed:'Исследование',answered:'На проверке',paid:'Оплачено',cancelled:'Возвращено'};
+ let pending=false,last='',latest,refreshing=false;
+function element(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
+async function action(data){
+ if(pending)return false;pending=true;el('msg').textContent='Операция выполняется…';
+ try{const r=await fetch('/action'+location.search,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await r.json();if(!r.ok)throw Error(result.error);el('msg').textContent='Операция записана в реестр.';return true;}
+ catch(e){el('msg').textContent=e.message;return false;}finally{pending=false;await refresh();}
+}
+function taskCard(t,s){
+ const n=document.createElement('article');n.append(element('h3',t.question),element('small',labels[t.status]+' / '+t.reward+' MNEMA'),element('p',t.criterion));
+ if(t.worker)n.append(element('small','Исполнитель '+t.worker.slice(-12)));
+ if(t.answer){
+   const answer=t.answer.trim();
+   const boxed=answer.match(/\\boxed\{(-?\d{1,100})\}\s*(?:\$\$?|\x5c\])?\s*$/);
+   const readable=answer.replace(/(\${1,2})([^$]+?)\1/g,(original,delimiter,math)=>{
+     const plain=math.trim().replace(/\\times\b/g,'×').replace(/\\boxed\{(-?\d+)\}/g,'$1');
+     return /^[\d.,\s()+×=−+\-]+$/u.test(plain)?plain.replace(/\b\d{1,3}(?:,\d{3})+\b/g,num=>num.replaceAll(',',' ')):original;
+   });
+   if(boxed){
+     n.append(element('h4','Ответ модели — '+BigInt(boxed[1]).toLocaleString('ru-RU')));
+     const details=document.createElement('details');
+     details.append(element('summary','Показать расчёт модели'),element('pre',readable));
+     n.append(details);
+   }else n.append(element('pre',readable));
+ }
+ if(s.role==='worker'&&!s.syncError&&!s.busy&&s.height+1<t.expires&&((t.status==='open'&&t.owner!==s.pub)||(t.status==='claimed'&&t.worker===s.pub))){
+   const take=element('button',t.status==='open'?'Выполнить этот вопрос':'Продолжить этот вопрос');
+   take.onclick=()=>!el('modelName').value.trim()?(show('worker'),el('modelName').focus()):action({op:'work',id:t.id,model:el('modelName').value.trim()});
+   n.append(take);
+ }
+ const owner=t.owner===s.pub||(s.role==='leader'&&t.owner===s.fund);
+ function control(op,title){const b=element('button',title);b.onclick=()=>action({op,id:t.id,source:t.owner===s.fund?'fund':'wallet'});n.append(b);}
+ if(owner&&t.status==='answered'&&s.height+1<t.expires)control('approve','Принять ответ и выплатить');
+ if(owner&&(t.status==='open'||(['claimed','answered'].includes(t.status)&&s.height+1>=t.expires)))control('cancel','Вернуть резерв');
+ return n;
+}
+function renderTasks(s){
+ const filter=el('filter').value;
+ const list=s.tasks.filter(t=>filter==='all'||(filter==='open'&&t.status==='open'&&s.height+1<t.expires&&t.owner!==s.pub&&t.owner!==s.fund)||(filter==='mine'&&(t.owner===s.pub||t.owner===s.fund))||(filter==='working'&&t.worker===s.pub&&t.status==='claimed'));
+ el('tasks').replaceChildren(...(list.length?list.slice().reverse().map(t=>taskCard(t,s)):[element('p',s.network?'В этом списке пока нет вопросов.':'Ожидаем первую синхронизацию.')]));
+}
+el('filter').onchange=()=>{if(latest)renderTasks(latest);};
+async function refresh(){if(refreshing)return;refreshing=true;try{
+ const reply=await fetch('/state'+location.search);if(!reply.ok)throw Error();const s=await reply.json();latest=s;
+ el('role').textContent=s.role==='leader'?'Тестовая сеть / Узел заказчика':'Тестовая сеть / Узел исполнителя';
+ document.querySelector('[data-view=issuer]').hidden=!(s.fund||s.balances[s.pub]>0);document.querySelector('[data-view=worker]').hidden=s.role!=='worker';if(document.querySelector('[data-view='+view+']').hidden)show('board');
+ document.querySelector('option[value="fund"]').disabled=!s.fund;
+ el('stats').textContent=s.syncError?'Синхронизация: '+s.syncError:'Блок '+(s.height??'…')+' / Выпуск '+s.supply.toLocaleString('ru')+' тестовых MNEMA';
+ el('money').textContent='Мой баланс '+(s.balances[s.pub]||0)+' / В резерве сети '+s.tasks.filter(t=>!['paid','cancelled'].includes(t.status)).reduce((a,t)=>a+t.reward,0)+(s.fund?' / Фонд '+s.balances[s.fund]:'');
+ for(const id of ['pub','network','tip'])el(id).textContent=s[id]||'…';
+ el('model').textContent=[s.model,s.modelStatus].filter(Boolean).join(' / ');if(!el('modelName').value&&s.model)el('modelName').value=s.model;el('work').disabled=s.busy||pending||!s.network;
+ el('connection').textContent=s.syncError?(s.network?'Связь потеряна. Показана сохранённая копия.':'Первое подключение ещё не удалось.'):s.role==='worker'?'Узел синхронизирован. Новые вопросы появляются автоматически.':'Опубликованные здесь вопросы видны подключённым участникам.';
+ const version=JSON.stringify([s.tip,s.syncError,s.busy]);
+ if(last!==version){last=version;renderTasks(s);}
+ }catch(e){el('connection').textContent='Локальный узел недоступен. Данные на экране могут устареть.';}finally{refreshing=false;}}
+document.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const v=Object.fromEntries(new FormData(form));if(await action({...v,op:'create',reward:Number(v.reward),ttl:Number(v.ttl)}))form.reset();};
+const pet=document.querySelector('#pet'),ctx=pet.querySelector('canvas').getContext('2d');
+const sprite=[
+'             ggg','            gllg','            glg','           gg','          kk',
+'      kkkkkkkkkkk','    kkbbbbbbbbbbbkk','   kbbbbbbbbbbbbbbbk','   kbbbkkkkkkkkbbbbk',' kkkbbkppppppppkbbbkkk',' kpbkbkppppppppkbbbkpk',' kpbkbkppddppddkbbbkpk',' kkkbbkppppppppkbbbkkk','   kbbbkkkkkkkkbbbbk','    kbbbbbbbbbbbbbkk','     kkbbbbbbbbbkk','       kkkkkkkkk','      kbbbbbbbbkk','     kbbkbbbbbbkbk','     kkkkbbbbbbkkk','        kbbbbbbk','         kkkkkk','         kbkkbk','        kbbkkbbk','        kkkkkkkk'];
+const palette={g:'#365f21',l:'#9adc3c',k:'#283752',b:'#879ff3',p:'#c4d2ff',d:'#526cb3'};
+sprite.forEach((row,y)=>Array.from(row).forEach((c,x)=>{if(palette[c]){ctx.fillStyle=palette[c];ctx.fillRect(x,y,1,1);}}));
+document.querySelector('#secret').onclick=()=>pet.showModal();
+let view='board';
+function show(name){view=name;for(const b of document.querySelectorAll('[data-view]')){const active=b.dataset.view===name;el(b.dataset.view).hidden=!active;b.setAttribute('aria-pressed',active);}}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>show(b.dataset.view);
+async function loadModels(){
+ try{const r=await fetch('/models');if(!r.ok)throw Error();const names=await r.json();el('models').replaceChildren(...names.map(name=>{const o=document.createElement('option');o.value=name;return o;}));const saved=localStorage.getItem('mnema-model');if(names.includes(saved))el('modelName').value=saved;else if(!el('modelName').value)el('modelName').value=names[0]||'';el('modelHelp').textContent=names.length?'Список получен из Ollama на этом компьютере.':'Загрузите модель в Ollama, затем откройте раздел снова.';}
+ catch{el('modelHelp').textContent='Чтобы выполнить задание, запустите Ollama на этом компьютере.';}}
+document.querySelector('[data-view=worker]').onclick=()=>{show('worker');loadModels();};
+el('modelName').onchange=()=>localStorage.setItem('mnema-model',el('modelName').value);
+fetch('/desktop').then(r=>r.json()).then(s=>{if(s.issuer){const leader=location.search==='?role=leader';el('switch').textContent=leader?'Открыть узел исполнителя':'Открыть узел заказчика';el('switch').href=leader?'/':'/?role=leader';el('switch').hidden=false;}}).catch(()=>{});
+el('quit').onclick=async()=>{if(pending||latest?.busy){el('msg').textContent='Дождитесь завершения операции.';return;}const r=await fetch('/exit',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(r.ok)document.querySelector('main').replaceChildren(element('h2','MNEMA Core завершил работу'),element('p','Теперь окно можно закрыть.'));};
+loadModels();
+el('work').onclick=()=>action({op:'work',model:el('modelName').value.trim()});refresh();setInterval(refresh,1800);
+</script></html>
+
