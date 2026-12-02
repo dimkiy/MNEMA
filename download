@@ -1,0 +1,13 @@
+issuer/
+worker/
+.mnema-testnet/
+mnema-data/
+network-test-*/
+wallet.json
+research.json
+chain.json
+running.lock
+pending-answer.json
+desktop-peer.txt
+*.pem
+*.etl
